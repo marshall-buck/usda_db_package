@@ -50,7 +50,7 @@ ones are ready.
 
 | Member | Returns | Notes |
 | --- | --- | --- |
-| `init({FileService? fileLoader})` | `Future<void>` | Loads both data files. Throws `UsdaDbException` on failure. |
+| `init({FileService? fileLoader})` | `Future<void>` | Loads both data files. Throws `UsdaDbException` on failure. A call made while one is running joins it. |
 | `queryFood({required int id, String? matchWordsFor})` | `Future<UsdaFoodModel?>` | `null` if no food has that id. `matchWordsFor` fills `matchedWords`. |
 | `queryFoods({required String searchString, bool all = true, int? categoryCode})` | `Future<List<UsdaFoodModel>>` | Empty if nothing matches. `categoryCode` keeps only foods in that category. |
 | `queryFoodsByCategory({required int categoryCode})` | `Future<List<UsdaFoodModel>>` | Every food in the category. Empty for an unknown code. |

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.2
+
+- `UsdaDb.init` called while another `init` is running joins it and
+  completes with it, instead of starting a second load over the first. The
+  joining call's `fileLoader` is not used.
+- Fixed `UsdaDb.isInitializing` reading false while an overlapping `init` was
+  still running.
+
 ## 2.0.1
 
 - Fixed `UsdaDb.isDataLoaded` reading true while `init()` was still filling

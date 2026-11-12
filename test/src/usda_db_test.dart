@@ -57,6 +57,39 @@ void main() {
 
         expect(db.isDataLoaded, true);
       });
+      test('a call made while one is running joins it', () async {
+        final gate = Completer<String>();
+        when(() => fileLoader.loadData(fileName: FileService.fileNameFoods))
+            .thenAnswer((_) => gate.future);
+        final otherLoader = mockFileService();
+
+        final first = db.init(fileLoader: fileLoader);
+        final second = db.init(fileLoader: otherLoader);
+        await pumpEventQueue();
+        expect(db.isInitializing, true);
+
+        gate.complete(mockDBString);
+        await Future.wait([first, second]);
+
+        expect(db.isInitializing, false);
+        expect(db.isDataLoaded, true);
+        verify(() => fileLoader.loadData(fileName: FileService.fileNameFoods))
+            .called(1);
+        verifyNever(
+          () => otherLoader.loadData(fileName: any(named: 'fileName')),
+        );
+      });
+      test('a joined call fails with the one it joined', () async {
+        when(() => fileLoader.loadData(fileName: FileService.fileNameFoods))
+            .thenThrow(Exception('loadData error'));
+
+        final first = db.init(fileLoader: fileLoader);
+        final second = db.init(fileLoader: fileLoader);
+
+        await expectLater(first, throwsA(isA<UsdaDbException>()));
+        await expectLater(second, throwsA(isA<UsdaDbException>()));
+        expect(db.isInitializing, false);
+      });
       test('isInitializing is not shared between instances', () async {
         final gate = Completer<String>();
         when(() => fileLoader.loadData(fileName: FileService.fileNameFoods))

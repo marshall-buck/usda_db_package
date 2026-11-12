@@ -37,7 +37,9 @@ class UsdaDb {
   FileService _fileLoader = FileService();
   AutoCompleteData? _autoCompleteData;
   FoodsData? _foodsData;
-  bool _isInitializing = false;
+
+  /// The [init] in flight, or null when none is.
+  Future<void>? _initializing;
 
   /// Whether both data tables are filled and the db can be queried.
   ///
@@ -46,22 +48,28 @@ class UsdaDb {
   bool get isDataLoaded => _autoCompleteData != null && _foodsData != null;
 
   /// Returns true while [init] is running.
-  bool get isInitializing => _isInitializing;
+  bool get isInitializing => _initializing != null;
 
   /// Loads and parses both data files. Await this before querying.
   ///
   /// Any failure arrives as a [UsdaDbException] carrying the underlying error and
   /// its stack trace. Nothing is left half loaded: a failed call can simply be
   /// awaited again.
-  Future<void> init({FileService? fileLoader}) async {
-    _isInitializing = true;
-    _fileLoader = fileLoader ?? FileService();
+  ///
+  /// A call made while another is running joins it and completes with it,
+  /// rather than starting a second load over the first; its [fileLoader] is
+  /// not used.
+  Future<void> init({FileService? fileLoader}) =>
+      _initializing ??= _init(fileLoader ?? FileService())
+          .whenComplete(() => _initializing = null);
+
+  /// Loads both data files through [fileLoader].
+  Future<void> _init(FileService fileLoader) async {
+    _fileLoader = fileLoader;
     try {
       await _loadData();
     } catch (e, st) {
       throw UsdaDbException(e.toString(), st);
-    } finally {
-      _isInitializing = false;
     }
   }
 
