@@ -70,8 +70,7 @@ void main() {
       expect(foods.categoryCodes, isEmpty);
     });
 
-    test('init lists the distinct category codes in ascending order',
-        () async {
+    test('init lists the distinct category codes in ascending order', () async {
       await foods.init(jsonString: mockDBString);
 
       expect(foods.categoryCodes, [600, 1800]);

@@ -78,6 +78,67 @@ void main() {
     });
 
     group('isDataLoaded(), and dispose() - ', () {
+      test('stays false until both tables are filled', () async {
+        var done = false;
+        final pending =
+            db.init(fileLoader: fileLoader).whenComplete(() => done = true);
+        final seen = <bool>[];
+        while (!done) {
+          seen.add(db.isDataLoaded);
+          await Future<void>.delayed(Duration.zero);
+        }
+        await pending;
+
+        expect(seen, everyElement(isFalse));
+        expect(db.isDataLoaded, true);
+      });
+      test('queries throw during a first init, rather than answer empty',
+          () async {
+        final gate = Completer<String>();
+        when(() => fileLoader.loadData(fileName: FileService.fileNameFoods))
+            .thenAnswer((_) => gate.future);
+
+        final pending = db.init(fileLoader: fileLoader);
+        await pumpEventQueue();
+
+        await expectLater(
+          db.queryFoods(searchString: 'ab'),
+          throwsA(isA<UsdaDbException>()),
+        );
+
+        gate.complete(mockDBString);
+        await pending;
+      });
+      test('a second init answers from the tables set until it is done',
+          () async {
+        await db.init(fileLoader: fileLoader);
+        final before = await db.queryFoods(searchString: 'ab');
+        expect(before, isNotEmpty);
+
+        var done = false;
+        final pending =
+            db.init(fileLoader: fileLoader).whenComplete(() => done = true);
+        final seen = <List<UsdaFoodModel>>[];
+        while (!done) {
+          seen.add(await db.queryFoods(searchString: 'ab'));
+          await Future<void>.delayed(Duration.zero);
+        }
+        await pending;
+
+        expect(seen, everyElement(before));
+      });
+      test('a failed second init leaves nothing loaded', () async {
+        await db.init(fileLoader: fileLoader);
+        when(() => fileLoader.loadData(fileName: FileService.fileNameFoods))
+            .thenThrow(Exception('loadData error'));
+
+        await expectLater(
+          db.init(fileLoader: fileLoader),
+          throwsA(isA<UsdaDbException>()),
+        );
+
+        expect(db.isDataLoaded, false);
+      });
       test('returns false once disposed', () async {
         await db.init(fileLoader: fileLoader);
         expect(db.isDataLoaded, true);

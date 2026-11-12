@@ -38,8 +38,7 @@ const Map<int, Map<String, Object>> mockFoodsData = {
     },
   },
   167514: {
-    "d":
-        "Kraft Foods, Shake N Bake Original Recipe, Coating for Pork, dry",
+    "d": "Kraft Foods, Shake N Bake Original Recipe, Coating for Pork, dry",
     // A second category, so the category filters have something to exclude.
     "c": 600,
     "n": {

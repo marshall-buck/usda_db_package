@@ -41,6 +41,11 @@ still takes a few hundred milliseconds, so call it once at startup rather than
 per screen. A failed `init()` leaves nothing half loaded and can simply be
 awaited again.
 
+`isDataLoaded` stays false until both tables are filled, so a query made while
+the first `init()` runs throws rather than answering from an empty table. A
+later `init()` keeps answering from the tables already loaded until the new
+ones are ready.
+
 ## UsdaDb
 
 | Member | Returns | Notes |
@@ -50,7 +55,7 @@ awaited again.
 | `queryFoods({required String searchString, bool all = true, int? categoryCode})` | `Future<List<UsdaFoodModel>>` | Empty if nothing matches. `categoryCode` keeps only foods in that category. |
 | `queryFoodsByCategory({required int categoryCode})` | `Future<List<UsdaFoodModel>>` | Every food in the category. Empty for an unknown code. |
 | `categories` | `List<UsdaFoodCategoryModel>` | The categories in the loaded data, in code order. |
-| `isDataLoaded` | `bool` | True between a successful `init()` and `dispose()`. |
+| `isDataLoaded` | `bool` | True between a successful `init()` and `dispose()`. False for the whole of a first `init()`, and after a failed one. |
 | `isInitializing` | `bool` | True while `init()` is running. Per instance. |
 | `dispose()` | `void` | Drops both tables. `init()` can be called again afterwards. |
 

@@ -6,6 +6,7 @@ import 'package:usda_db_package/src/exceptions.dart';
 import 'package:usda_db_package/src/extensions/string_ext.dart';
 import 'package:usda_db_package/src/file_service.dart';
 import 'package:usda_db_package/src/foods_data.dart';
+import 'package:usda_db_package/src/initializer.dart';
 import 'package:usda_db_package/src/models/models.dart';
 
 /// Read-only access to the packaged USDA SR Legacy database.
@@ -38,7 +39,10 @@ class UsdaDb {
   FoodsData? _foodsData;
   bool _isInitializing = false;
 
-  /// Whether both data tables are loaded and the db can be queried.
+  /// Whether both data tables are filled and the db can be queried.
+  ///
+  /// False for the whole of a first [init], since neither table is set until
+  /// both are filled.
   bool get isDataLoaded => _autoCompleteData != null && _foodsData != null;
 
   /// Returns true while [init] is running.
@@ -61,20 +65,27 @@ class UsdaDb {
     }
   }
 
-  /// Loads both files, discarding either if the other fails.
+  /// Fills both tables, then sets them together, so no query ever reads a
+  /// table that is still filling, and a later [init] answers from the tables
+  /// already set until the new ones are ready.
+  ///
+  /// Where either fails, drops every table, those an earlier [init] set
+  /// included, so a failed call leaves the db unloaded.
   Future<void> _loadData() async {
     try {
+      final autoCompleteData = AutoCompleteData();
+      final foodsData = FoodsData();
       await Future.wait(
         [
-          _initAutocompleteData(),
-          _initFoodsData(),
+          _fill(autoCompleteData, FileService.fileNameAutocompleteData),
+          _fill(foodsData, FileService.fileNameFoods),
         ],
         eagerError: true,
       );
+      _autoCompleteData = autoCompleteData;
+      _foodsData = foodsData;
       dev.log('init() completed ', name: 'DB');
     } catch (e) {
-      // All or none: a half-loaded db would answer some queries and not
-      // others.
       dispose();
       rethrow;
     }
@@ -234,21 +245,10 @@ class UsdaDb {
     return ids;
   }
 
-  Future<void> _initAutocompleteData() async {
-    final autoCompleteDataString = await _fileLoader.loadData(
-      fileName: FileService.fileNameAutocompleteData,
-    );
-    _autoCompleteData = AutoCompleteData();
-
-    await _autoCompleteData?.init(jsonString: autoCompleteDataString);
-  }
-
-  Future<void> _initFoodsData() async {
-    final foodsString =
-        await _fileLoader.loadData(fileName: FileService.fileNameFoods);
-    _foodsData = FoodsData();
-
-    await _foodsData?.init(jsonString: foodsString);
+  /// Fills [table] from the data file [fileName].
+  Future<void> _fill(DataInitializer table, String fileName) async {
+    final jsonString = await _fileLoader.loadData(fileName: fileName);
+    await table.init(jsonString: jsonString);
   }
 
   @override

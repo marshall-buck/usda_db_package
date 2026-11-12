@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.1
+
+- Fixed `UsdaDb.isDataLoaded` reading true while `init()` was still filling
+  the tables, which let a query made during `init()` answer from an empty
+  table instead of throwing. Both tables are now filled first and set
+  together.
+- A second `init()` keeps answering from the tables already loaded until the
+  new ones are ready, instead of from empty ones.
+
 ## 2.0.0
 
 - **BREAKING:** `UsdaFoodModel` has a new required `categoryCode` parameter.
