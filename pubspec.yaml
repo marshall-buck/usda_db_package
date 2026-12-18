@@ -16,9 +16,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+  material_ui: any
   mocktail: ^1.0.0
   very_good_analysis: ^11.0.0
-
 flutter:
   assets:
     - lib/data/
