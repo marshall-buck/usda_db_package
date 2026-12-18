@@ -200,8 +200,8 @@ matches the file names in `lib/data/`.
 ## What's in the database
 
 - 7,006 foods, USDA SR Legacy.
-- 93 distinct nutrients across the set; 1 to 81 per food. Calories (1008) is
-  present for every food.
+- 148 distinct nutrients across the set; 1 to 122 per food. Calories (1008) is
+  present for every food except 5 whose calories are zero.
 - 22 of the 28 USDA food categories, one per food.
 - All amounts are per 100 g.
 - Two assets, `<hash>_foods_db.json` and `<hash>_autocomplete_hash.json`, plus

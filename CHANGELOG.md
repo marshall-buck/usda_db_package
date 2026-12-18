@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.3
+
+- The bundled foods data is regenerated with `usda_db_creation` 2.1.0 and now
+  carries every nutrient in `UsdaNutrientModel.originalNutrientTableEdit`:
+  148 distinct nutrients, up from 93, and up to 122 per food, up from 81. The
+  new ids are mostly individual fatty acids and sterols. The record format is
+  unchanged.
+
 ## 2.0.2
 
 - `UsdaDb.init` called while another `init` is running joins it and
