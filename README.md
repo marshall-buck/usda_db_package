@@ -149,6 +149,17 @@ UsdaNutrientModel.unitFor(1008); // 'kcal'
 
 Every nutrient id in the shipped data is in that table.
 
+Individual fatty acids are named by their USDA shorthand, carbon atoms then
+double bonds, with the common name in parentheses:
+
+```dart
+UsdaNutrientModel.nameFor(1265); // '16:0 (Palmitic acid)'
+UsdaNutrientModel.nameFor(1272); // '22:6 n-3 (Docosahexaenoic acid, DHA)'
+```
+
+Some of them overlap: `18:1` is a total that includes `18:1 c` and `18:1 t`, so
+adding every fatty acid together counts some fat twice.
+
 ### Categories
 
 `categoryCode` is the food's USDA category code. For the code with its name,
@@ -205,7 +216,8 @@ matches the file names in `lib/data/`.
 - 22 of the 28 USDA food categories, one per food.
 - All amounts are per 100 g.
 - Two assets, `<hash>_foods_db.json` and `<hash>_autocomplete_hash.json`, plus
-  `file_manifest.txt`, which holds the hash their names are prefixed with.
+  `file_manifest.txt`, which holds the hash their names are prefixed with. About
+  9 MB in all.
 
 `init()` parses both files into in-memory maps, which stay resident for the
 life of the instance so queries never touch the filesystem. The JSON strings

@@ -42,7 +42,7 @@ class FileService {
 
     // Read past the bundle cache: these files are megabytes of JSON, and the
     // caller parses the string into a table and drops it. Cached, `rootBundle`
-    // would hold all ~13 MB of raw JSON for the life of the app alongside the
+    // would hold all ~9 MB of raw JSON for the life of the app alongside the
     // parsed data, with no way to evict it from here.
     return await _loadAsset(assetPath, cache: false);
   }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.4
+
+- The 51 individual fatty acids in
+  `UsdaNutrientModel.originalNutrientTableEdit` now carry their common name
+  after the USDA one, for example `16:0 (Palmitic acid)` instead of `16:0`.
+  Ids, units and amounts are unchanged. Code that matches on these names
+  should match on the nutrient id instead.
+- The bundled foods data is minified, from 11.8 MB to 5.7 MB. Its content is
+  unchanged.
+
 ## 2.0.3
 
 - The bundled foods data is regenerated with `usda_db_creation` 2.1.0 and now

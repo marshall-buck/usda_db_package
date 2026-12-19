@@ -14,7 +14,7 @@ import 'package:usda_db_package/src/models/nutrient_model.dart';
 /// final food = await db.queryFood(id: 167512);
 ///
 /// for (final n in food!.nutrientList) {
-///   print('${n.name}: ${n.amount}${n.unit}');  // Protein: 4.34g
+///   print('${n.name}: ${n.amount}${n.unit}');  // Protein: 5.88g
 /// }
 ///
 /// final calories = food.nutrient(1008)?.amount;
@@ -127,7 +127,7 @@ class UsdaFoodModel extends Equatable {
   /// has no value recorded for it.
   ///
   /// ```dart
-  /// food.nutrient(1008); // Calories: 336.0kcal
+  /// food.nutrient(1008); // Calories: 307.0kcal
   /// ```
   UsdaNutrientModel? nutrient(int nutrientId) {
     final amount = nutrients[nutrientId];
